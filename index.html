@@ -1,0 +1,1830 @@
+?<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road Trip '26 — India to the American South</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --rausch: #ff385c;
+            --rausch-deep: #e00b41;
+            --plus-magenta: #92174d;
+            --white: #ffffff;
+            --cloud: #f7f7f7;
+            --hover: #f2f2f2;
+            --hairline: #dddddd;
+            --ink: #222222;
+            --charcoal: #3f3f3f;
+            --ash: #6a6a6a;
+            --mute: #929292;
+            --stone: #c1c1c1;
+            --shadow-1: rgba(0,0,0,0.08) 0 4px 12px;
+            --shadow-panel: rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px 0, rgba(0,0,0,0.1) 0 4px 8px 0;
+            --gradient-brand: linear-gradient(90deg,#ff385c 0%,#e00b41 50%,#92174d 100%);
+            --r-8: 8px; --r-14: 14px; --r-20: 20px; --r-pill: 999px;
+            --spring-snap: cubic-bezier(0.22,1,0.36,1);
+            --spring-bounce: cubic-bezier(0.34,1.4,0.64,1);
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--white);
+            color: var(--ink);
+            font-weight: 500;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+        img { display: block; max-width: 100%; }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; cursor: pointer; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        @media (max-width: 549px) { .container { padding: 0 16px; } }
+
+        .h1 { font-size: clamp(2.1rem,5vw,3.6rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+        .h2 { font-size: clamp(1.6rem,3vw,2.2rem); font-weight: 700; letter-spacing: -0.022em; line-height: 1.15; }
+        .h3 { font-size: 1.38rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+        .title-20 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.011em; line-height: 1.2; }
+        .title-16 { font-size: 1rem; font-weight: 600; line-height: 1.25; }
+        .body-16 { font-size: 1rem; font-weight: 500; line-height: 1.5; }
+        .body-14 { font-size: 0.875rem; font-weight: 500; line-height: 1.43; }
+        .cap-14 { font-size: 0.875rem; font-weight: 600; line-height: 1.43; }
+        .small-13 { font-size: 0.8125rem; font-weight: 400; line-height: 1.23; }
+        .micro-12 { font-size: 0.75rem; font-weight: 400; line-height: 1.33; color: var(--ash); }
+        .muted { color: var(--ash); }
+        .eyebrow { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ash); }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            border: none; font-family: inherit; font-weight: 500; font-size: 0.875rem; line-height: 1.29;
+            border-radius: var(--r-8); padding: 14px 24px;
+            transition: transform 100ms ease-out, background 150ms ease-out, box-shadow 150ms ease-out;
+            will-change: transform; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ink); }
+        .btn-primary { background: var(--rausch); color: var(--white); }
+        .btn-primary:hover { background: var(--rausch-deep); }
+        .btn-secondary { background: var(--white); color: var(--ink); border: 1px solid var(--hairline); }
+        .btn-secondary:hover { background: var(--hover); }
+        .btn-pill { border-radius: var(--r-pill); }
+        .btn-circular {
+            width: 40px; height: 40px; padding: 0; border-radius: 50%;
+            background: var(--white); border: 1px solid var(--hairline);
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: transform 100ms ease-out, box-shadow 150ms ease-out;
+        }
+        .btn-circular:active { transform: scale(0.92); box-shadow: 0 0 0 4px rgba(255,255,255,0.9); }
+        .btn-circular:hover { box-shadow: var(--shadow-1); }
+        .btn-circular svg { width: 18px; height: 18px; }
+
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.75rem; font-weight: 600; color: var(--ash);
+            background: var(--cloud); border: 1px solid transparent;
+            padding: 6px 12px; border-radius: var(--r-pill);
+        }
+        .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rausch); }
+
+        .section { padding: 64px 0; }
+        .section-head { max-width: 640px; margin-bottom: 40px; }
+        .section-head .eyebrow { margin-bottom: 12px; }
+        .section-head h2 { margin-bottom: 12px; }
+        .section-head p { color: var(--ash); font-size: 1rem; }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--r-14);
+            box-shadow: var(--shadow-panel);
+        }
+
+        .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s var(--spring-snap), transform 0.6s var(--spring-snap); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        /* ===== NAV ===== */
+        .nav {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(255,255,255,0.72);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(34,34,34,0.06);
+            transition: box-shadow 200ms ease;
+        }
+        .nav.scrolled { box-shadow: var(--shadow-panel); }
+        .nav-inner {
+            max-width: 1280px; margin: 0 auto; padding: 0 24px;
+            height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+        }
+        @media (max-width: 549px) { .nav-inner { padding: 0 16px; height: 64px; } }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-logo {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--gradient-brand);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+        }
+        .brand-logo svg { width: 18px; height: 18px; }
+        .brand-name { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+        .brand-name em { font-style: normal; color: var(--rausch); }
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+        @media (max-width: 800px) { .nav-links { display: none; } }
+        .nav-link {
+            font-size: 0.875rem; font-weight: 500; color: var(--charcoal);
+            padding: 8px 14px; border-radius: var(--r-pill);
+            transition: background 150ms ease, color 150ms ease;
+        }
+        .nav-link:hover { background: var(--hover); }
+        .nav-link.active { color: var(--ink); font-weight: 600; background: var(--cloud); }
+        .nav-cta {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 0.875rem; font-weight: 600; color: var(--ink);
+            background: var(--white); border: 1px solid var(--hairline);
+            border-radius: var(--r-pill); padding: 8px 18px;
+            box-shadow: var(--shadow-panel);
+            transition: box-shadow 150ms ease, transform 100ms ease;
+        }
+        .nav-cta:active { transform: scale(0.97); }
+        .nav-cta .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rausch); }
+        .nav-cta .dates { font-weight: 500; color: var(--ash); }
+
+        /* ===== HERO ===== */
+        .hero { padding-top: 48px; text-align: center; }
+        .hero .eyebrow { margin-bottom: 16px; }
+        .hero h1 { margin: 0 auto 16px; max-width: 900px; }
+        .hero .subtitle { max-width: 560px; margin: 0 auto 24px; color: var(--ash); font-size: 1.0625rem; font-weight: 500; line-height: 1.5; }
+        .hero-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 48px; }
+
+        .hero-media { position: relative; }
+        .hero-img {
+            width: 100%; height: clamp(320px, 55vw, 560px);
+            object-fit: cover; border-radius: var(--r-20);
+        }
+        .hero-card {
+            position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+            background: var(--white); border-radius: var(--r-20);
+            box-shadow: var(--shadow-panel);
+            padding: 20px 24px; width: min(560px, calc(100% - 32px));
+            display: flex; align-items: center; gap: 16px;
+        }
+        @media (max-width: 640px) {
+            .hero-card { bottom: 12px; padding: 14px 16px; }
+            .hero-card .route-mini { display: none; }
+        }
+        .route-mini { flex: 1; min-width: 0; }
+        .route-mini .line { display: flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 600; }
+        .route-mini .line svg { width: 14px; height: 14px; color: var(--ash); }
+        .route-mini .sub { font-size: 0.75rem; color: var(--ash); margin-top: 2px; }
+        .hero-cta { flex-shrink: 0; }
+
+        /* ===== FLIGHTS ===== */
+        .flight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        @media (max-width: 800px) { .flight-grid { grid-template-columns: 1fr; } }
+        .flight-card { padding: 28px; border-top: 3px solid var(--rausch); }
+        .flight-card.return { border-top-color: var(--ink); }
+        .flight-card .airline { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .flight-card .airline .eta {
+            font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.32px; text-transform: uppercase; color: var(--white);
+            background: var(--ink); padding: 4px 10px; border-radius: var(--r-pill);
+        }
+        .flight-card .airline .eta.etihad { background: var(--gradient-brand); }
+        .flight-code { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .flight-code .code { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+        .flight-code .dir { flex: 1; display: flex; align-items: center; gap: 8px; color: var(--ash); font-size: 0.875rem; font-weight: 600; }
+        .flight-code .dir .line { flex: 1; height: 1px; background: var(--hairline); position: relative; }
+        .flight-code .dir .line::before { content: ''; position: absolute; right: 0; top: -3px; border-top: 3px solid var(--stone); border-right: 3px solid transparent; border-left: 3px solid transparent; transform: translateY(-50%); }
+        .flight-code .dir svg { width: 16px; height: 16px; }
+        .flight-leg { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hairline); gap: 12px; }
+        .flight-leg .lbl { color: var(--ash); font-size: 0.8125rem; font-weight: 500; }
+        .flight-leg .val { font-size: 0.875rem; font-weight: 600; text-align: right; }
+        .flight-leg .val small { display: block; color: var(--ash); font-weight: 500; font-size: 0.75rem; }
+
+        .vehicle {
+            margin-top: 32px; border-radius: var(--r-20); padding: 32px;
+            display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+            background: var(--cloud);
+        }
+        .vehicle-icon {
+            width: 72px; height: 72px; border-radius: 50%; background: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-panel); flex-shrink: 0;
+        }
+        .vehicle-icon svg { width: 40px; height: 40px; color: var(--rausch); }
+        .vehicle-main { flex: 1; min-width: 200px; }
+        .vehicle-main h3 { margin-bottom: 4px; }
+        .vehicle-main p { color: var(--ash); font-size: 0.875rem; }
+        .vehicle-specs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* ===== MAP ===== */
+        .map-shell { position: relative; border-radius: var(--r-20); overflow: hidden; box-shadow: var(--shadow-panel); }
+        #map { height: 560px; width: 100%; z-index: 0; }
+        @media (max-width: 800px) { #map { height: 420px; } }
+        .map-legend {
+            position: absolute; top: 16px; left: 16px; z-index: 500;
+            background: rgba(255,255,255,0.85);
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+            border-radius: var(--r-14); padding: 10px 14px;
+            box-shadow: var(--shadow-panel);
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        @media (max-width: 640px) { .map-legend { display: none; } }
+        .map-legend .row { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 500; color: var(--charcoal); }
+        .swatch { width: 18px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+        .swatch.dashed { height: 0; border-top: 3px dashed #e00b41; }
+        .swatch.stop { width: 10px; height: 10px; border-radius: 50%; }
+
+        .player-panel {
+            display: flex; align-items: center; gap: 16px;
+            margin-top: 16px;
+            background: var(--white);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-14);
+            box-shadow: var(--shadow-panel);
+            padding: 16px 20px;
+        }
+        @media (max-width: 640px) {
+            .player-panel { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+        }
+        .player-btns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .player-btn {
+            flex-shrink: 0; border: none; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: transform 100ms ease-out, background 150ms ease-out, box-shadow 150ms ease-out;
+            will-change: transform; -webkit-tap-highlight-color: transparent;
+        }
+        .player-btn:active { transform: scale(0.9); }
+        .player-play, .player-pause { width: 44px; height: 44px; background: var(--rausch); color: #fff; }
+        .player-play:hover, .player-pause:hover { background: var(--rausch-deep); }
+        .player-skip {
+            width: 36px; height: 36px; background: var(--cloud); color: var(--ink);
+            border: 1px solid var(--hairline);
+        }
+        .player-skip:hover { background: var(--hover); }
+        .player-prev, .player-next { width: 40px; height: 40px; background: var(--cloud); color: var(--ink); border: 1px solid var(--hairline); }
+        .player-prev:hover, .player-next:hover { background: var(--hover); }
+        .player-prev:disabled, .player-next:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Route distance labels on map */
+        .route-distance-label {
+            background: rgba(26, 111, 181, 0.95);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transform: translate(-50%, -50%);
+        }
+        .route-distance-label span { display: block; }
+        .player-speed {
+            display: flex; align-items: center; gap: 6px;
+            padding: 0 10px; height: 36px;
+            background: var(--cloud); border: 1px solid var(--hairline);
+            border-radius: var(--r-pill); color: var(--charcoal);
+        }
+        .player-speed svg { flex-shrink: 0; opacity: 0.6; }
+        .player-speed select {
+            border: none; background: transparent; font: inherit;
+            color: var(--ink); font-size: 0.8125rem; font-weight: 500;
+            cursor: pointer; outline: none; -webkit-appearance: none;
+        }
+        .player-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+        .player-status { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+        .player-status .road {
+            font-size: 0.9375rem; font-weight: 600; color: var(--ink);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .player-status .meta { font-size: 0.75rem; font-weight: 500; color: var(--ash); white-space: nowrap; }
+        .player-status .leg-dist {
+            font-size: 0.75rem; font-weight: 600; color: var(--rausch);
+            background: rgba(255,56,92,0.1); padding: 2px 8px; border-radius: var(--r-pill);
+        }
+        .cum-dist {
+            font-size: 0.75rem; font-weight: 600; color: var(--ash);
+            padding-top: 4px; border-top: 1px solid var(--hairline);
+            margin-top: 4px;
+        }
+
+        .trip-bar {
+            display: flex; gap: 3px;
+            height: 6px; border-radius: 3px; overflow: hidden;
+        }
+        .trip-bar .seg {
+            flex: 1; height: 100%; cursor: pointer;
+            border-radius: 3px;
+            transition: background 200ms ease; position: relative;
+        }
+        .trip-bar .seg.drive { background: #cfe0ee; }
+        .trip-bar .seg.drive:hover { background: #a9c6de; }
+        .trip-bar .seg.fly { background: #f6c8cf; }
+        .trip-bar .seg.fly:hover { background: #eea7b2; }
+        .trip-bar .seg.active { background: var(--rausch); outline: 2px solid var(--rausch); outline-offset: -2px; z-index: 2; }
+
+        /* Location Popover Card */
+        .location-card {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95);
+            width: min(420px, calc(100vw - 32px)); max-height: 85vh;
+            background: var(--white); border-radius: var(--r-16);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05);
+            z-index: 1000; display: none; flex-direction: column;
+            overflow: hidden; opacity: 0;
+            transition: opacity 150ms ease-out, transform 150ms var(--spring-bounce);
+        }
+        .location-card.open {
+            display: flex; opacity: 1; transform: translate(-50%, -50%) scale(1);
+        }
+        .location-card::before {
+            content: ''; position: fixed; inset: 0; background: rgba(34,34,34,0.4);
+            z-index: -1; opacity: 0; transition: opacity 150ms ease-out;
+            pointer-events: none;
+        }
+        .location-card.open::before { opacity: 1; pointer-events: auto; }
+        .location-card-close {
+            position: absolute; top: 12px; right: 12px; z-index: 10;
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(34,34,34,0.7); color: #fff; border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background 150ms ease, transform 100ms ease;
+        }
+        .location-card-close:hover { background: rgba(34,34,34,0.9); transform: scale(1.05); }
+        .location-card-image {
+            position: relative; height: 180px; background: var(--cloud);
+            overflow: hidden;
+        }
+        .location-card-image img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 500ms var(--spring-snap);
+        }
+        .location-card:hover .location-card-image img { transform: scale(1.04); }
+        .location-card-content { padding: 20px 24px 24px; }
+        .location-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .location-type-badge {
+            font-size: 0.625rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 4px 10px; border-radius: var(--r-pill);
+        }
+        .location-type-badge.flight { background: rgba(255,56,92,0.15); color: var(--rausch); }
+        .location-type-badge.drive { background: rgba(26,111,181,0.15); color: #1a6fb5; }
+        .location-type-badge.stop { background: rgba(40,167,69,0.15); color: #28a745; }
+        .location-name { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+        .location-desc { font-size: 0.875rem; color: var(--ash); line-height: 1.5; margin-bottom: 16px; }
+        .location-meta { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 0.8125rem; color: var(--charcoal); margin-bottom: 16px; }
+        .location-meta-item { display: flex; align-items: center; gap: 6px; }
+        .location-meta-label { font-weight: 600; color: var(--ash); }
+        .location-meta-value { font-weight: 500; color: var(--ink); }
+        .location-stats {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+            padding-top: 12px; border-top: 1px solid var(--hairline);
+        }
+        .location-stat { text-align: center; }
+        .location-stat-value { font-size: 1.25rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+        .location-stat-label { font-size: 0.6875rem; font-weight: 600; color: var(--ash); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+        .location-weather { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+        .weather-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #eef2f5 100%);
+            border-radius: var(--r-12); padding: 16px;
+        }
+        .weather-main { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .weather-temp { font-size: 2.5rem; font-weight: 700; color: var(--ink); line-height: 1; }
+        .weather-cond { font-size: 1rem; color: var(--ash); text-transform: capitalize; }
+        .weather-details { display: flex; gap: 12px; }
+        .weather-detail {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 8px; background: var(--white); border-radius: var(--r-8);
+            border: 1px solid var(--hairline);
+        }
+        .weather-label { font-size: 0.625rem; font-weight: 700; color: var(--ash); text-transform: uppercase; letter-spacing: 0.06em; }
+        .weather-value { font-size: 0.8125rem; font-weight: 600; color: var(--ink); }
+        @media (max-width: 480px) {
+            .location-card { width: calc(100vw - 24px); }
+            .location-stats { grid-template-columns: 1fr; }
+        }
+
+        .leg-card {
+            position: absolute; top: 16px; right: 16px; z-index: 500;
+            background: rgba(255,255,255,0.92);
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+            border-radius: var(--r-14); box-shadow: var(--shadow-panel);
+            padding: 12px 16px; max-width: 260px;
+        }
+        @media (max-width: 640px) { .leg-card { display: none; } }
+        .leg-card .title { font-size: 0.8125rem; font-weight: 600; }
+        .leg-card .stats { font-size: 0.75rem; color: var(--ash); margin-top: 2px; }
+        .leg-card .progress { height: 3px; background: var(--cloud); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+        .leg-card .progress-fill { height: 100%; background: var(--rausch); width: 0%; transition: width 120ms linear; }
+
+        .car-marker { background: none !important; border: none !important; }
+        .car-icon {
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+            transition: transform 100ms linear;
+        }
+        .car-icon svg { width: 44px; height: 44px; }
+
+        /* ===== ITINERARY ===== */
+        .day-list { display: flex; flex-direction: column; gap: 12px; }
+        .day-row {
+            display: grid; grid-template-columns: 150px 1fr; gap: 20px;
+            background: var(--white); border: 1px solid var(--hairline);
+            border-radius: var(--r-14); padding: 16px;
+            transition: transform 300ms var(--spring-bounce), box-shadow 300ms var(--spring-snap), border-color 200ms ease;
+        }
+        .day-row:hover { transform: translateY(-3px); box-shadow: var(--shadow-panel); }
+        @media (max-width: 640px) { .day-row { grid-template-columns: 1fr; } }
+        .day-photo { border-radius: var(--r-14); overflow: hidden; position: relative; }
+        .day-photo img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; transition: transform 500ms var(--spring-snap); }
+        .day-row:hover .day-photo img { transform: scale(1.04); }
+        .day-num {
+            position: absolute; top: 10px; left: 10px;
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(255,255,255,0.92); color: var(--ink);
+            font-size: 0.8125rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-panel);
+        }
+        .day-info { display: flex; flex-direction: column; min-width: 0; }
+        .day-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+        .day-top .date { font-size: 0.8125rem; font-weight: 600; color: var(--rausch); }
+        .day-top .title { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.011em; }
+        .day-route { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .day-route .highway {
+            font-size: 0.75rem; font-weight: 600; color: var(--ink);
+            background: var(--cloud); padding: 4px 10px; border-radius: var(--r-pill);
+        }
+        .day-route .sep { color: var(--stone); font-size: 0.75rem; }
+        .day-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 10px; }
+        .day-actions .stay { font-size: 0.8125rem; color: var(--charcoal); font-weight: 500; }
+        .day-actions .stay b { font-weight: 600; color: var(--ink); }
+
+        /* ===== STATS ===== */
+        .stats-band { background: var(--cloud); }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        @media (max-width: 800px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        .stat-card {
+            background: var(--white); border-radius: var(--r-14);
+            padding: 24px; text-align: center; box-shadow: var(--shadow-panel);
+        }
+        .stat-card .value { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 8px; }
+        .stat-card .value.rausch { color: var(--rausch); }
+        .stat-card .label { font-size: 0.8125rem; font-weight: 600; color: var(--ash); }
+
+        /* ===== STAYS ===== */
+        .stay-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+        @media (max-width: 1023px) { .stay-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 549px) { .stay-grid { grid-template-columns: 1fr; } }
+        .stay-card { cursor: pointer; }
+        .stay-photo { border-radius: var(--r-14); overflow: hidden; position: relative; }
+        .stay-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 500ms var(--spring-snap); }
+        .stay-card:hover .stay-photo img { transform: scale(1.04); }
+        .stay-nights {
+            position: absolute; bottom: 10px; left: 10px;
+            background: rgba(34,34,34,0.85); color: var(--white);
+            font-size: 0.75rem; font-weight: 600;
+            padding: 4px 10px; border-radius: var(--r-pill);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        }
+        .stay-meta { padding: 12px 2px 0; display: flex; flex-direction: column; gap: 3px; }
+        .stay-meta .city { font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+        .stay-meta .name { font-size: 0.8125rem; font-weight: 400; color: var(--ash); }
+        .stay-meta .dates { font-size: 0.75rem; color: var(--mute); }
+
+        /* ===== FOOTER ===== */
+        .footer { background: var(--cloud); margin-top: 64px; }
+        .footer-inner {
+            max-width: 1280px; margin: 0 auto; padding: 48px 24px 32px;
+            display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px;
+        }
+        @media (max-width: 800px) { .footer-inner { grid-template-columns: 1fr; } }
+        .footer-col h4 { font-size: 0.875rem; font-weight: 700; margin-bottom: 16px; }
+        .footer-col p { font-size: 0.8125rem; color: var(--ash); line-height: 1.6; max-width: 320px; }
+        .footer-col ul { list-style: none; }
+        .footer-col li { font-size: 0.875rem; color: var(--charcoal); font-weight: 500; margin-bottom: 12px; cursor: pointer; transition: color 150ms ease; }
+        .footer-col li:hover { color: var(--rausch); text-decoration: underline; text-underline-offset: 3px; }
+        .footer-bottom { border-top: 1px solid var(--hairline); }
+        .footer-bottom-inner {
+            max-width: 1280px; margin: 0 auto; padding: 20px 24px;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+            font-size: 0.75rem; color: var(--mute);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAV ===== -->
+    <header class="nav" id="nav">
+        <div class="nav-inner">
+            <a href="#top" class="brand" aria-label="Road Trip 26 home">
+                <span class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H6.5C5.84 5 5.28 5.42 5.07 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                </span>
+                <span class="brand-name">Road Trip <em>'26</em></span>
+            </a>
+            <nav class="nav-links">
+                <a href="#flights" class="nav-link">Flights</a>
+                <a href="#route-map" class="nav-link">Route</a>
+                <a href="#itinerary" class="nav-link">Itinerary</a>
+                <a href="#stays" class="nav-link">Stays</a>
+            </nav>
+            <div class="nav-cta">
+                <span class="dot"></span>
+                <span>Dec 18</span>
+                <span class="dates">&nbsp;–&nbsp;Jan 5</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero container" id="top">
+        <p class="eyebrow">New Delhi · Abu Dhabi · Chicago · The American South</p>
+        <h1>18 days across the American South</h1>
+        <p class="subtitle">A Ford Expedition, four Etihad flights, ten beds — from the streets of Delhi to the beaches of Florida, Christmas lights in the Gulf, and New Year on Lookout Mountain.</p>
+        <div class="hero-pills">
+            <span class="chip"><span class="dot"></span>2,704 miles driven</span>
+            <span class="chip"><span class="dot"></span>10 overnight stops</span>
+            <span class="chip"><span class="dot"></span>8 states</span>
+            <span class="chip"><span class="dot"></span>19 days, Dec 18 – Jan 5</span>
+        </div>
+        <div class="hero-media">
+            <img class="hero-img" src="hero.png" alt="Open road across the American South" loading="eager" />
+            <div class="hero-card">
+                <div class="route-mini">
+                    <div class="line">
+                        <span>DEL</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                        <span>AUH</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                        <span>ORD</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                        <span>HOMES</span>
+                    </div>
+                    <div class="sub">Etihad Airways · Ford Expedition · 4,352 km</div>
+                </div>
+                <a href="#route-map" class="btn btn-primary btn-pill hero-cta">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>
+                    Watch the route
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FLIGHTS ===== -->
+    <section class="section container" id="flights">
+        <div class="section-head reveal">
+            <p class="eyebrow">Getting there & back</p>
+            <h2>Four flights, one airline</h2>
+            <p>Etihad Airways via Abu Dhabi — outbound on December 18, returning January 4–5.</p>
+        </div>
+        <div class="flight-grid">
+            <div class="card flight-card reveal">
+                <div class="airline">
+                    <span class="title-16">Outbound · Dec 18, 2026</span>
+                    <span class="eta etihad">Etihad Airways</span>
+                </div>
+                <div class="flight-code">
+                    <span class="code">DEL → ORD</span>
+                </div>
+                <div class="flight-leg"><span class="lbl">EY219 · Delhi → Abu Dhabi</span><span class="val">04:50 IST → 07:00 GST<small>3h 40m · Airbus A321neo</small></span></div>
+                <div class="flight-leg"><span class="lbl">Layover</span><span class="val">Terminal A<small>3h 15m</small></span></div>
+                <div class="flight-leg"><span class="lbl">EY011 · Abu Dhabi → Chicago</span><span class="val">10:15 GST → 15:17 CST<small>~13h 45m · Boeing 787-9</small></span></div>
+                <div class="flight-leg"><span class="lbl">US Preclearance</span><span class="val">Abu Dhabi<small>Arrive as domestic</small></span></div>
+            </div>
+            <div class="card flight-card return reveal">
+                <div class="airline">
+                    <span class="title-16">Return · Jan 4–5, 2027</span>
+                    <span class="eta">Etihad Airways</span>
+                </div>
+                <div class="flight-code">
+                    <span class="code">ORD → DEL</span>
+                </div>
+                <div class="flight-leg"><span class="lbl">EY010 · Chicago → Abu Dhabi</span><span class="val">13:10 CST → 12:30+1 GST<small>13h 20m · Boeing 787-9</small></span></div>
+                <div class="flight-leg"><span class="lbl">Layover</span><span class="val">Terminal A<small>1h 45m</small></span></div>
+                <div class="flight-leg"><span class="lbl">EY216 · Abu Dhabi → Delhi</span><span class="val">14:15 GST → 19:25 IST<small>3h 40m · Boeing 787</small></span></div>
+                <div class="flight-leg"><span class="lbl">Baggage reclaim</span><span class="val">Delhi T3<small>Home by night</small></span></div>
+            </div>
+        </div>
+
+        <div class="vehicle reveal">
+            <div class="vehicle-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H6.5C5.84 5 5.28 5.42 5.07 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            </div>
+            <div class="vehicle-main">
+                <h3 class="title-20">Ford Expedition · or similar full-size SUV</h3>
+                <p>Picked up at O'Hare Rental Car Center on Dec 18, returned Jan 4 · 8 seats · AWD · 108 cu ft cargo · ~$2,992 est.</p>
+            </div>
+            <div class="vehicle-specs">
+                <span class="chip">8 seats</span>
+                <span class="chip">AWD</span>
+                <span class="chip">17–23 MPG</span>
+                <span class="chip">17 days</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== MAP ===== -->
+    <section class="section" id="route-map" style="background: var(--cloud);">
+        <div class="container">
+            <div class="section-head reveal">
+                <p class="eyebrow">The drive</p>
+                <h2>Follow the Expedition</h2>
+                <p>Real routes along I-24, I-75, I-95 and I-16 — with the car tracing every mile. Press play.</p>
+            </div>
+            <div class="map-shell reveal">
+                <div id="map"></div>
+                <div class="map-legend">
+                    <div class="row"><span class="swatch" style="background:#1a6fb5;"></span>Driving route</div>
+                    <div class="row"><span class="swatch dashed"></span>Flight</div>
+                    <div class="row"><span class="swatch stop" style="background:#28a745;"></span>Overnight stop</div>
+                    <div class="row"><span class="swatch stop" style="background:#ff385c;"></span>Rental pick-up</div>
+                </div>
+                <div class="leg-card">
+                    <div class="title" id="leg-title">Ready when you are</div>
+                    <div class="stats" id="leg-stats">Press play to fly out of Delhi, then drive 2,704 miles across the American South.</div>
+                    <div class="progress"><div class="progress-fill" id="leg-fill"></div></div>
+                </div>
+            </div>
+
+            <div class="player-panel">
+                <div class="player-main">
+                    <div class="player-status">
+                        <span class="road" id="status-road">EY219 · DEL → AUH</span>
+                        <span class="meta" id="status-meta">3h 40m · A321neo</span>
+                        <span class="leg-dist" id="status-leg-dist"></span>
+                    </div>
+                    <div class="trip-bar" id="trip-bar"></div>
+                    <div class="cum-dist" id="cum-dist">0 mi / 2,704 mi</div>
+                </div>
+                <div class="player-btns">
+                    <button class="player-btn player-prev" id="prev-btn" aria-label="Previous sector" title="Previous sector">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <button class="player-btn player-play" id="play-btn" aria-label="Play trip animation" title="Play">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>
+                    </button>
+                    <button class="player-btn player-pause" id="pause-btn" style="display:none;" aria-label="Pause trip animation" title="Pause">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    </button>
+                    <button class="player-btn player-next" id="next-btn" aria-label="Next sector" title="Next sector">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <button class="player-btn player-skip" id="reset-btn" aria-label="Restart trip animation" title="Restart">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                    <div class="player-speed" title="Playback speed">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        <select id="speed-select" aria-label="Playback speed">
+                            <option value="0.5">0.5×</option>
+                            <option value="1" selected>1×</option>
+                            <option value="2">2×</option>
+                            <option value="4">4×</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Popover Card -->
+            <div class="location-card" id="location-card" role="dialog" aria-modal="true" aria-hidden="true">
+                <button class="location-card-close" id="location-card-close" aria-label="Close location details">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+                <div class="location-card-image" id="location-card-image"></div>
+                <div class="location-card-content">
+                    <div class="location-card-header">
+                        <span class="location-type-badge" id="location-type-badge"></span>
+                        <h3 class="location-name" id="location-name"></h3>
+                    </div>
+                    <p class="location-desc" id="location-desc"></p>
+                    <div class="location-meta" id="location-meta"></div>
+                    <div class="location-stats" id="location-stats"></div>
+                    <div class="location-weather" id="location-weather"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ITINERARY ===== -->
+    <section class="section container" id="itinerary">
+        <div class="section-head reveal">
+            <p class="eyebrow">Day by day</p>
+            <h2>Nineteen days, hour by hour</h2>
+            <p>Every leg is a real route with a real bed at the end. Hover a day to see it come alive.</p>
+        </div>
+        <div class="day-list">
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">1</span><img src="day%20by%20day/Terre%20haute%201.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Fri · Dec 18</span><span class="title">Delhi → Chicago → Terre Haute</span></div>
+                    <div class="day-route">
+                        <span class="highway">EY219 · EY011</span><span class="sep">·</span>
+                        <span class="highway">179 mi / 3h31m</span><span class="sep">·</span>
+                        <span class="highway">I-90 → I-65 → US-41</span>
+                    </div>
+                    <p class="body-14 muted">Fly out of Delhi at dawn, land at O'Hare with US preclearance already done, then drive past the Kankakee River and cornfields to a Holiday Inn in Terre Haute.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Holiday Inn Express · Terre Haute, IN</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">2</span><img src="day%20by%20day/Nashville.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Sat · Dec 19</span><span class="title">Terre Haute → Nashville</span></div>
+                    <div class="day-route">
+                        <span class="highway">260 mi / 4h20m</span><span class="sep">·</span>
+                        <span class="highway">US-41 → I-69 → I-24</span>
+                    </div>
+                    <p class="body-14 muted">Down through Vincennes and Evansville into Kentucky, then across the border into Tennessee. Evenings: Broadway neon and hot chicken.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Comfort Inn Suites · Franklin Cool Springs, TN</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">3</span><img src="day%20by%20day/atlanta.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Sun · Dec 20</span><span class="title">Nashville → Atlanta</span></div>
+                    <div class="day-route">
+                        <span class="highway">250 mi / 3h45m</span><span class="sep">·</span>
+                        <span class="highway">I-24 → I-75</span>
+                    </div>
+                    <p class="body-14 muted">Through the Cumberland Plateau and Chattanooga's edge, then into Georgia. An evening stroll around Midtown's skyscrapers.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Hampton Inn &amp; Suites · Atlanta Midtown, GA</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">4</span><img src="day%20by%20day/Tybee.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Mon · Dec 21</span><span class="title">Atlanta → Tybee Island</span></div>
+                    <div class="day-route">
+                        <span class="highway">260 mi / 3h53m</span><span class="sep">·</span>
+                        <span class="highway">I-75 → I-16 → US-80</span>
+                    </div>
+                    <p class="body-14 muted">East on I-16 past Macon, skirting Savannah, then straight onto US-80 to the Atlantic. First glimpse of the ocean since India.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>De Soto Beach Hotel · Tybee Island, GA</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">5</span><img src="day%20by%20day/savannah.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Tue · Dec 22</span><span class="title">Tybee Island & Savannah</span></div>
+                    <div class="day-route">
+                        <span class="highway">0 mi</span><span class="sep">·</span>
+                        <span class="highway">beach day</span>
+                    </div>
+                    <p class="body-14 muted">Sand, the lighthouse pier, and an afternoon wandering Savannah's Spanish-moss squares a short drive inland.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>De Soto Beach Hotel · Tybee Island, GA</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">6</span><img src="day%20by%20day/St%20petersburg.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Wed · Dec 23</span><span class="title">Tybee Island → St. Petersburg</span></div>
+                    <div class="day-route">
+                        <span class="highway">361 mi / 5h32m</span><span class="sep">·</span>
+                        <span class="highway">I-95 → I-75 → I-275</span>
+                    </div>
+                    <p class="body-14 muted">Down the Georgia and Florida coasts, past Jacksonville and Ocala, across the Skyway Bridge to the Gulf side.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Airbnb · Indian Beach Driftwood, St. Pete, FL</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">7–12</span><img src="day%20by%20day/St%20petersburg.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Thu · Dec 24 – Tue · Dec 29</span><span class="title">St. Petersburg · basecamp</span></div>
+                    <div class="day-route">
+                        <span class="highway">0 mi</span><span class="sep">·</span>
+                        <span class="highway">Florida sun</span>
+                    </div>
+                    <p class="body-14 muted">A week at the Driftwood house — Christmas morning by the pool, pier sunsets, day trips to Tampa and the beaches of Indian Rocks.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Airbnb · Indian Beach Driftwood Summer Getaway, St. Pete</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">13</span><img src="day%20by%20day/talahasse.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Wed · Dec 30</span><span class="title">St. Petersburg → Tallahassee</span></div>
+                    <div class="day-route">
+                        <span class="highway">272 mi / 4h56m</span><span class="sep">·</span>
+                        <span class="highway">I-275 → I-75 → I-10</span>
+                    </div>
+                    <p class="body-14 muted">North across Tampa Bay, up I-75 past Gainesville, then west on I-10 into Florida's panhandle capital.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Hampton Inn · Tallahassee, FL</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">14</span><img src="day%20by%20day/Chattanooga.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Thu · Dec 31</span><span class="title">Tallahassee → Chattanooga</span></div>
+                    <div class="day-route">
+                        <span class="highway">385 mi / 6h00m</span><span class="sep">·</span>
+                        <span class="highway">I-75 → I-475</span>
+                    </div>
+                    <p class="body-14 muted">The longest inland push of the trip: up through Georgia's peach country, past Atlanta's ring road, to the Tennessee River valley.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Airbnb · Church St, Chattanooga, TN</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">15</span><img src="day%20by%20day/Chattanooga.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Thu · Dec 31</span><span class="title">Chattanooga · New Year's Eve</span></div>
+                    <div class="day-route">
+                        <span class="highway">0 mi</span><span class="sep">·</span>
+                        <span class="highway">Lookout Mountain</span>
+                    </div>
+                    <p class="body-14 muted">Ride the Incline Railway up Lookout Mountain by day; watch the city lights and the fireworks over the river at midnight.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Airbnb · Church St, Chattanooga, TN</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">16</span><img src="day%20by%20day/terre-haute%202.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Fri · Jan 1</span><span class="title">Chattanooga → Terre Haute</span></div>
+                    <div class="day-route">
+                        <span class="highway">409 mi / 6h31m</span><span class="sep">·</span>
+                        <span class="highway">I-24 → I-69 → US-41</span>
+                    </div>
+                    <p class="body-14 muted">New Year's Day on the road: north through Clarksville and Hopkinsville, across Evansville, back to the Wabash Valley.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Airbnb · 7540 Wabash Ave, Terre Haute, IN</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">17–18</span><img src="day%20by%20day/terre-haute%202.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Sat · Jan 2 – Sun · Jan 3</span><span class="title">Terre Haute · home base</span></div>
+                    <div class="day-route">
+                        <span class="highway">0 mi</span><span class="sep">·</span>
+                        <span class="highway">family time</span>
+                    </div>
+                    <p class="body-14 muted">A quiet pair of days at the house on Wabash Avenue — lazy mornings, local diner breakfasts, packing for home.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>Airbnb · 7540 Wabash Ave, Terre Haute, IN</b></span></div>
+                </div>
+            </div>
+
+            <div class="day-row reveal">
+                <div class="day-photo"><span class="day-num">19</span><img src="day%20by%20day/etihad.jpg" alt="" loading="lazy" /></div>
+                <div class="day-info">
+                    <div class="day-top"><span class="date">Mon · Jan 4 – Tue · Jan 5</span><span class="title">Terre Haute → Chicago → Delhi</span></div>
+                    <div class="day-route">
+                        <span class="highway">179 mi / 3h31m</span><span class="sep">·</span>
+                        <span class="highway">US-41 → I-65 → I-90</span>
+                    </div>
+                    <p class="body-14 muted">Return the Expedition at O'Hare, catch EY010 to Abu Dhabi, then EY216 into Delhi — 19 days and 2,704 miles after we left.</p>
+                    <div class="day-actions"><span class="stay">Sleep at <b>30,000 feet · EY010 then EY216</b></span></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===== STATS ===== -->
+    <section class="stats-band">
+        <div class="container section">
+            <div class="stats-grid">
+                <div class="stat-card reveal"><div class="value rausch">2,704</div><div class="label">miles driven</div></div>
+                <div class="stat-card reveal"><div class="value">4,352</div><div class="label">kilometres</div></div>
+                <div class="stat-card reveal"><div class="value rausch">41h</div><div class="label">behind the wheel</div></div>
+                <div class="stat-card reveal"><div class="value">8</div><div class="label">states &amp; the Gulf</div></div>
+                <div class="stat-card reveal"><div class="value rausch">10</div><div class="label">beds</div></div>
+                <div class="stat-card reveal"><div class="value">2</div><div class="label">oceans &amp; 1 river</div></div>
+                <div class="stat-card reveal"><div class="value rausch">4</div><div class="label">Etihad flights</div></div>
+                <div class="stat-card reveal"><div class="value">19</div><div class="label">days, 1 big adventure</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== STAYS ===== -->
+    <section class="section container" id="stays">
+        <div class="section-head reveal">
+            <p class="eyebrow">Where we sleep</p>
+            <h2>Ten beds in eighteen nights</h2>
+            <p>Hotels in the cities, Airbnbs where we want to sprawl out. Eight different front doors.</p>
+        </div>
+        <div class="stay-grid">
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+<img src="holidayinnTH.jpg" alt="" loading="lazy" />
+                    <span class="stay-nights">1 night · Dec 18</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">Terre Haute, Indiana</span>
+                    <span class="name">Holiday Inn Express</span>
+                    <span class="dates">First night after the flight home</span>
+                </div>
+            </div>
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+                    <img src="tenessee.jfif" alt="" loading="lazy" />
+                    <span class="stay-nights">1 night · Dec 19</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">Franklin Cool Springs, Tennessee</span>
+                    <span class="name">Comfort Inn Suites</span>
+                    <span class="dates">Just south of Nashville's neon</span>
+                </div>
+            </div>
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+                    <img src="atlanta.jpg" alt="" loading="lazy" />
+                    <span class="stay-nights">1 night · Dec 20</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">Atlanta Midtown, Georgia</span>
+                    <span class="name">Hampton Inn &amp; Suites</span>
+                    <span class="dates">Skyscrapers and southern hospitality</span>
+                </div>
+            </div>
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+                    <img src="tybee.jpg" alt="" loading="lazy" />
+                    <span class="stay-nights">2 nights · Dec 21–22</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">Tybee Island, Georgia</span>
+                    <span class="name">De Soto Beach Hotel</span>
+                    <span class="dates">Sand at the end of the street</span>
+                </div>
+            </div>
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+                    <img src="stpete.jpg" alt="" loading="lazy" />
+                    <span class="stay-nights">7 nights · Dec 23–29</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">St. Petersburg, Florida</span>
+                    <span class="name">Indian Beach Driftwood Summer Getaway</span>
+                    <span class="dates">Our Christmas house by the Gulf</span>
+                </div>
+            </div>
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+                    <img src="tallahasee.jfif" alt="" loading="lazy" />
+                    <span class="stay-nights">1 night · Dec 29</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">Tallahassee, Florida</span>
+                    <span class="name">Hampton Inn</span>
+                    <span class="dates">Halfway to the mountains</span>
+                </div>
+            </div>
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+                    <img src="chattanooga.avif" alt="" loading="lazy" />
+                    <span class="stay-nights">2 nights · Dec 30–31</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">Chattanooga, Tennessee</span>
+                    <span class="name">Church St Airbnb</span>
+                    <span class="dates">New Year's Eve at Lookout Mountain</span>
+                </div>
+            </div>
+
+            <div class="stay-card reveal">
+                <div class="stay-photo">
+                    <img src="THsecond.avif" alt="" loading="lazy" />
+                    <span class="stay-nights">3 nights · Jan 1–3</span>
+                </div>
+                <div class="stay-meta">
+                    <span class="city">Terre Haute, Indiana</span>
+                    <span class="name">7540 Wabash Ave Airbnb</span>
+                    <span class="dates">Home, sweet Wabash home</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <a href="#top" class="brand" style="margin-bottom:16px;">
+                    <span class="brand-logo">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H6.5C5.84 5 5.28 5.42 5.07 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                    </span>
+                    <span class="brand-name">Road Trip <em>'26</em></span>
+                </a>
+                <p>Delhi to the Deep South and back. Made with way too much Google Maps and one very full Expedition.</p>
+            </div>
+            <div class="footer-col">
+                <h4>On this page</h4>
+                <ul>
+                    <li onclick="document.getElementById('flights').scrollIntoView({behavior:'smooth'})">Flights &amp; rental</li>
+                    <li onclick="document.getElementById('route-map').scrollIntoView({behavior:'smooth'})">The route</li>
+                    <li onclick="document.getElementById('itinerary').scrollIntoView({behavior:'smooth'})">Itinerary</li>
+                    <li onclick="document.getElementById('stays').scrollIntoView({behavior:'smooth'})">Stays</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Trip facts</h4>
+                <ul>
+                    <li>Etihad Airways · EY219 / EY011</li>
+                    <li>Etihad Airways · EY010 / EY216</li>
+                    <li>Ford Expedition · ~$2,992</li>
+                    <li>18 nights · 8 states</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-inner">
+                <span>© 2026 Road Trip '26 · Delhi → American South → Delhi</span>
+                <span>Flight times in local zones · Mileage approx.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    // ===== MAP DATA =====
+    const COORDS = {
+        DEL: [28.5562, 77.1],
+        AUH: [24.4539, 54.3773],
+        ORD: [41.9742, -87.9073],
+        TH: [39.4667, -87.4139],
+        TH_AB: [39.4405, -87.3305],
+        NA: [36.1627, -86.7816],
+        AT: [33.749, -84.388],
+        SA: [32.0805, -81.0913],
+        TY: [32.0029, -80.8445],
+        SP: [27.7676, -82.6403],
+        TL: [30.4383, -84.2807],
+        CH: [35.0456, -85.3097]
+    };
+
+    // Flight legs (arc waypoints are generated below)
+    const FLIGHTS = [
+        { name: 'EY219 · DEL → AUH', from: COORDS.DEL, to: COORDS.AUH, note: '3h 40m · A321neo' },
+        { name: 'EY011 · AUH → ORD', from: COORDS.AUH, to: COORDS.ORD, note: '13h 45m · 787-9' },
+        { name: 'EY010 · ORD → AUH', from: COORDS.ORD, to: COORDS.AUH, note: '13h 20m · 787-9' },
+        { name: 'EY216 · AUH → DEL', from: COORDS.AUH, to: COORDS.DEL, note: '3h 40m · 787' }
+    ];
+
+    // Driving legs with waypoints along real highways (approx.)
+    const LEGS = [
+        { name: 'ORD → Terre Haute', from: COORDS.ORD, to: COORDS.TH, mi: 179, time: '3h 31m', hwy: 'I-90 → I-65 → US-41',
+          wp: [[41.82,-87.72],[41.48,-87.62],[41.11,-87.50],[40.80,-87.40],[40.47,-87.33],[40.12,-87.36],[39.87,-87.37]] },
+        { name: 'Terre Haute → Nashville', from: COORDS.TH, to: COORDS.NA, mi: 260, time: '4h 20m', hwy: 'US-41 → I-69 → I-24',
+          wp: [[39.34,-87.47],[39.03,-87.45],[38.68,-87.52],[38.36,-87.44],[38.04,-87.50],[37.71,-87.67],[37.35,-87.76],[37.10,-87.86],[36.83,-87.51],[36.50,-87.18],[36.28,-86.83],[36.16,-86.78]] },
+        { name: 'Nashville → Atlanta', from: COORDS.NA, to: COORDS.AT, mi: 250, time: '3h 45m', hwy: 'I-24 → I-75',
+          wp: [[36.10,-86.40],[35.86,-85.98],[35.61,-85.65],[35.35,-85.20],[35.07,-84.90],[34.86,-84.95],[34.60,-84.80],[34.31,-84.62],[34.04,-84.40],[33.75,-84.39]] },
+        { name: 'Atlanta → Tybee Island', from: COORDS.AT, to: COORDS.TY, mi: 260, time: '3h 53m', hwy: 'I-75 → I-16 → US-80',
+          wp: [[33.67,-84.10],[33.44,-83.70],[33.15,-83.26],[32.90,-82.82],[32.70,-82.35],[32.61,-81.94],[32.51,-81.53],[32.44,-81.23],[32.19,-81.03],[32.02,-80.95]] },
+        { name: 'Tybee Island → St. Pete', from: COORDS.TY, to: COORDS.SP, mi: 361, time: '5h 32m', hwy: 'I-95 → I-75 → I-275',
+          wp: [[31.93,-81.13],[31.56,-81.34],[31.25,-81.44],[30.83,-81.46],[30.47,-81.50],[30.14,-81.72],[29.89,-81.93],[29.76,-82.22],[29.49,-82.35],[29.19,-82.27],[29.02,-82.48],[28.85,-82.60],[28.55,-82.58],[28.20,-82.62],[27.95,-82.62],[27.77,-82.64]] },
+        { name: 'St. Pete → Tallahassee', from: COORDS.SP, to: COORDS.TL, mi: 272, time: '4h 56m', hwy: 'I-275 → I-75 → I-10',
+          wp: [[28.03,-82.48],[28.25,-82.42],[28.51,-82.48],[28.77,-82.50],[29.00,-82.51],[29.26,-82.45],[29.55,-82.45],[29.86,-82.65],[30.06,-82.90],[30.22,-83.30],[30.44,-83.75],[30.44,-84.00],[30.44,-84.28]] },
+        { name: 'Tallahassee → Chattanooga', from: COORDS.TL, to: COORDS.CH, mi: 385, time: '6h 00m', hwy: 'I-75 → I-475',
+          wp: [[30.56,-84.20],[30.79,-84.32],[31.04,-84.36],[31.29,-84.36],[31.54,-84.15],[31.79,-84.05],[32.08,-83.90],[32.38,-83.70],[32.68,-83.61],[33.00,-83.60],[33.30,-83.70],[33.60,-83.85],[33.88,-84.00],[34.14,-84.10],[34.39,-84.12],[34.60,-84.21],[34.85,-84.71],[34.93,-85.20],[35.05,-85.31]] },
+        { name: 'Chattanooga → Terre Haute (Wabash Ave)', from: COORDS.CH, to: COORDS.TH_AB, mi: 409, time: '6h 31m', hwy: 'I-24 → I-69 → US-41',
+          wp: [[35.05,-85.40],[35.20,-85.70],[35.46,-85.85],[35.71,-86.10],[36.00,-86.42],[36.33,-86.70],[36.60,-86.92],[36.87,-87.17],[37.15,-87.48],[37.40,-87.50],[37.70,-87.57],[38.00,-87.57],[38.27,-87.56],[38.55,-87.54],[38.82,-87.52],[39.10,-87.50],[39.34,-87.48],[39.4667,-87.4139],[39.4520,-87.3700]] },
+        { name: 'Terre Haute → ORD', name2: 'Terre Haute → Chicago', from: COORDS.TH_AB, to: COORDS.ORD, mi: 179, time: '3h 31m', hwy: 'US-41 → I-65 → I-90',
+          wp: [[39.4520,-87.3700],[39.4667,-87.4139],[39.62,-87.41],[39.87,-87.38],[40.12,-87.37],[40.40,-87.33],[40.70,-87.39],[41.00,-87.44],[41.25,-87.50],[41.50,-87.57],[41.74,-87.67],[41.97,-87.91]] }
+    ];
+
+    // Generate a curved arc of points for a flight between two cities
+    function flightArcPts(a, b) {
+        const pts = [];
+        for (let i = 0; i <= 28; i++) {
+            const t = i / 28;
+            const lat = a[0] + (b[0] - a[0]) * t;
+            const dl = ((b[1] - a[1] + 540) % 360) - 180;
+            const lon = a[1] + dl * t;
+            const bulge = Math.sin(Math.PI * t) * 16;
+            const perp = 1;
+            const dy = Math.sin((b[0] + a[0]) * Math.PI / 180) * 0.5;
+            pts.push([lat + bulge * 0.15 * Math.sign(dy || 1) * perp * 0.5, lon]);
+        }
+        return pts;
+    }
+
+    // Chronological trip: outbound flights, every drive, return flights
+    const TRIP = [];
+    function pushFlight(f) {
+        TRIP.push({ type: 'fly', name: f.name, pts: flightArcPts(f.from, f.to), note: f.note, mi: 0 });
+    }
+    function pushDrive(l) {
+        TRIP.push({ type: 'drive', name: l.name, pts: [l.from].concat(l.wp).concat([l.to]), mi: l.mi, time: l.time, hwy: l.hwy });
+    }
+    pushFlight(FLIGHTS[0]);
+    pushFlight(FLIGHTS[1]);
+    LEGS.forEach(pushDrive);
+    pushFlight(FLIGHTS[2]);
+    pushFlight(FLIGHTS[3]);
+
+    // Stops (overnights + pickup) for markers
+    const STOPS = [
+        { name: 'O\'Hare — pick up the Expedition', c: COORDS.ORD, kind: 'pickup' },
+        { name: 'Terre Haute, IN', c: COORDS.TH },
+        { name: 'Nashville, TN', c: COORDS.NA },
+        { name: 'Atlanta, GA', c: COORDS.AT },
+        { name: 'Tybee Island, GA', c: COORDS.TY },
+        { name: 'St. Petersburg, FL', c: COORDS.SP },
+        { name: 'Tallahassee, FL', c: COORDS.TL },
+        { name: 'Chattanooga, TN', c: COORDS.CH },
+        { name: '7540 Wabash Ave Airbnb, Terre Haute, IN', c: COORDS.TH_AB }
+    ];
+
+    // ===== INIT MAP =====
+    const map = L.map('map', { zoomControl: true, attributionControl: false, scrollWheelZoom: true }).setView([35.0, -82.0], 5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 18
+    }).addTo(map);
+
+    const routeLines = [];
+    const routeLabels = [];
+    TRIP.forEach(function (seg) {
+        const opts = seg.type === 'fly'
+            ? { color: '#e00b41', weight: 2, dashArray: '4 8', opacity: 0.75 }
+            : { color: '#1a6fb5', weight: 4, opacity: 0.9 };
+        const line = L.polyline(seg.pts, opts).addTo(map);
+        routeLines.push(line);
+
+        // Add distance label for drive segments at midpoint
+        if (seg.type === 'drive' && seg.mi) {
+            const midIdx = Math.floor(seg.pts.length / 2);
+            const midPt = seg.pts[midIdx];
+            const label = L.marker(midPt, {
+                icon: L.divIcon({
+                    className: 'route-distance-label',
+                    html: '<span>' + seg.mi + ' mi</span>',
+                    iconSize: [60, 20],
+                    iconAnchor: [30, 10]
+                }),
+                interactive: false
+            }).addTo(map);
+            routeLabels.push(label);
+        }
+    });
+
+    // Fit view so the entire trip (flights + drives) is visible
+    function fitTrip() {
+        const bounds = [];
+        TRIP.forEach(function (seg) { seg.pts.forEach(function (p) { bounds.push(p); }); });
+        if (bounds.length) map.fitBounds(L.latLngBounds(bounds), { padding: [40, 40], animate: false });
+    }
+
+    function addStopMarkers() {
+        STOPS.forEach(function (s, i) {
+            const color = s.kind === 'pickup' ? '#ff385c' : '#28a745';
+            const m = L.circleMarker(s.c, { radius: 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 });
+            m.bindTooltip(s.name, { permanent: false, direction: 'top', offset: [0, -8] });
+            m.addTo(map);
+            m.on('click', function () {
+                showLocationCard('stop', i);
+            });
+        });
+    }
+
+    // The map starts hidden behind a reveal animation, so Leaflet mis-measures
+    // its container; re-fit once the section is actually visible.
+    (function initFit() {
+        const shell = document.querySelector('.map-shell');
+        if (shell && 'IntersectionObserver' in window) {
+            const ioMap = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) {
+                    map.invalidateSize();
+                    fitTrip();
+                    addStopMarkers();
+                    ioMap.disconnect();
+                }
+            }, { threshold: 0.1 });
+            ioMap.observe(shell);
+        }
+        window.addEventListener('load', function () {
+            setTimeout(function () { map.invalidateSize(); fitTrip(); addStopMarkers(); }, 350);
+        });
+    })();
+
+    // ===== LOCATION DATA FOR POPOVER CARDS =====
+    const LOCATIONS = [
+        // Stop 0: O'Hare pickup
+        {
+            type: 'stop',
+            name: "O'Hare International Airport",
+            subtitle: 'Pick up the Expedition',
+            desc: 'Chicago\'s primary international airport. Collect your Ford Expedition from the Rental Car Center and begin the journey.',
+            image: 'day%20by%20day/etihad.jpg',
+            meta: [
+                { label: 'Arrive', value: 'Dec 18, 15:17 CST (EY011)' },
+                { label: 'Depart', value: 'Dec 18, ~16:30 CST' },
+                { label: 'Rental', value: 'Ford Expedition, 8 seats, AWD' }
+            ],
+            stats: [
+                { label: 'Flights from here', value: 2 },
+                { label: 'Road miles ahead', value: '2,704 mi' }
+            ],
+            weather: { temp: '32°F / 0°C', cond: 'Light snow', high: '35°F', low: '25°F', humidity: '78%', wind: 'W 12 mph' }
+        },
+        // Stop 1: Terre Haute
+        {
+            type: 'stop',
+            name: 'Terre Haute, Indiana',
+            subtitle: 'Crossroads of America',
+            desc: 'A university city on the Wabash River. Home to Indiana State University and the historic Indiana Theater.',
+            image: 'holidayinnTH.jpg',
+            meta: [
+                { label: 'Stay', value: 'Holiday Inn Express (Dec 18)' },
+                { label: 'Arrive', value: 'Dec 18, ~19:00' },
+                { label: 'Depart', value: 'Dec 19, 08:00' }
+            ],
+            stats: [
+                { label: 'Miles from Chicago', value: '179 mi' },
+                { label: 'Next leg', value: '260 mi to Nashville' }
+            ],
+            weather: { temp: '34°F / 1°C', cond: 'Cloudy', high: '38°F', low: '28°F', humidity: '72%', wind: 'SW 8 mph' }
+        },
+        // Stop 2: Nashville
+        {
+            type: 'stop',
+            name: 'Nashville, Tennessee',
+            subtitle: 'Music City',
+            desc: 'The heart of country music. Broadway\'s honky-tonks, the Country Music Hall of Fame, and incredible hot chicken.',
+            image: 'tenessee.jfif',
+            meta: [
+                { label: 'Stay', value: 'Comfort Inn Suites Franklin Cool Springs (Dec 19)' },
+                { label: 'Arrive', value: 'Dec 19, ~12:30' },
+                { label: 'Depart', value: 'Dec 20, 08:00' }
+            ],
+            stats: [
+                { label: 'Miles from Terre Haute', value: '260 mi' },
+                { label: 'Next leg', value: '250 mi to Atlanta' }
+            ],
+            weather: { temp: '45°F / 7°C', cond: 'Partly cloudy', high: '50°F', low: '35°F', humidity: '65%', wind: 'S 6 mph' }
+        },
+        // Stop 3: Atlanta
+        {
+            type: 'stop',
+            name: 'Atlanta, Georgia',
+            subtitle: 'The Empire City of the South',
+            desc: 'A sprawling metropolis of history and commerce. Visit the Martin Luther King Jr. National Historical Park, the Georgia Aquarium, or the BeltLine.',
+            image: 'atlanta.jpg',
+            meta: [
+                { label: 'Stay', value: 'Hampton Inn & Suites Atlanta Midtown (Dec 20)' },
+                { label: 'Arrive', value: 'Dec 20, ~12:00' },
+                { label: 'Depart', value: 'Dec 21, 08:00' }
+            ],
+            stats: [
+                { label: 'Miles from Nashville', value: '250 mi' },
+                { label: 'Next leg', value: '260 mi to Tybee Island' }
+            ],
+            weather: { temp: '52°F / 11°C', cond: 'Sunny', high: '56°F', low: '38°F', humidity: '58%', wind: 'NW 5 mph' }
+        },
+        // Stop 4: Tybee Island
+        {
+            type: 'stop',
+            name: 'Tybee Island, Georgia',
+            subtitle: 'Savannah\'s Beach',
+            desc: 'A laid-back barrier island with wide beaches, the historic Tybee Lighthouse, and easy access to Savannah\'s historic squares.',
+            image: 'tybee.jpg',
+            meta: [
+                { label: 'Stay', value: 'De Soto Beach Hotel (Dec 21–22)' },
+                { label: 'Arrive', value: 'Dec 21, ~12:00' },
+                { label: 'Depart', value: 'Dec 23, 08:00' }
+            ],
+            stats: [
+                { label: 'Miles from Atlanta', value: '260 mi' },
+                { label: 'Next leg', value: '361 mi to St. Petersburg' }
+            ],
+            weather: { temp: '58°F / 14°C', cond: 'Ocean breeze', high: '62°F', low: '48°F', humidity: '70%', wind: 'E 10 mph' }
+        },
+        // Stop 5: St. Petersburg
+        {
+            type: 'stop',
+            name: 'St. Petersburg, Florida',
+            subtitle: 'The Sunshine City',
+            desc: 'Gulf Coast gem with the Salvador Dalí Museum, stunning beaches, the Chihuly Collection, and a vibrant downtown waterfront.',
+            image: 'stpete.jpg',
+            meta: [
+                { label: 'Stay', value: 'Crystal Bay Historic Hotel (Dec 23–29)' },
+                { label: 'Arrive', value: 'Dec 23, ~14:00' },
+                { label: 'Depart', value: 'Dec 29, 09:00' }
+            ],
+            stats: [
+                { label: 'Miles from Tybee', value: '361 mi' },
+                { label: 'Next leg', value: '272 mi to Tallahassee' }
+            ],
+            weather: { temp: '68°F / 20°C', cond: 'Mostly sunny', high: '72°F', low: '55°F', humidity: '62%', wind: 'NE 8 mph' }
+        },
+        // Stop 6: Tallahassee
+        {
+            type: 'stop',
+            name: 'Tallahassee, Florida',
+            subtitle: 'Florida\'s Capital',
+            desc: 'Rolling hills, canopy roads, and the Florida State Capitol. Gateway to the Apalachicola National Forest.',
+            image: 'tallahasee.jfif',
+            meta: [
+                { label: 'Stay', value: 'Hampton Inn (Dec 29)' },
+                { label: 'Arrive', value: 'Dec 29, ~15:00' },
+                { label: 'Depart', value: 'Dec 30, 07:00' }
+            ],
+            stats: [
+                { label: 'Miles from St. Pete', value: '272 mi' },
+                { label: 'Next leg', value: '385 mi to Chattanooga' }
+            ],
+            weather: { temp: '56°F / 13°C', cond: 'Partly cloudy', high: '60°F', low: '42°F', humidity: '68%', wind: 'N 7 mph' }
+        },
+        // Stop 7: Chattanooga
+        {
+            type: 'stop',
+            name: 'Chattanooga, Tennessee',
+            subtitle: 'Scenic City',
+            desc: 'Nestled along the Tennessee River with Lookout Mountain, Ruby Falls, the Incline Railway, and a revitalized riverfront.',
+            image: 'chattanooga.avif',
+            meta: [
+                { label: 'Stay', value: 'Airbnb Church St (Dec 30–31)' },
+                { label: 'Arrive', value: 'Dec 30, ~13:00' },
+                { label: 'Depart', value: 'Jan 1, 08:00' }
+            ],
+            stats: [
+                { label: 'Miles from Tallahassee', value: '385 mi' },
+                { label: 'Next leg', value: '409 mi to Terre Haute' }
+            ],
+            weather: { temp: '44°F / 7°C', cond: 'Cool, clear', high: '48°F', low: '32°F', humidity: '60%', wind: 'W 6 mph' }
+        },
+        // Stop 8: Terre Haute return stay (Wabash Ave Airbnb)
+        {
+            type: 'stop',
+            name: 'Terre Haute, Indiana',
+            subtitle: '7540 Wabash Ave · Home base',
+            desc: 'Back to the Wabash Valley for the final stretch — a quiet house on Wabash Avenue to ring in the new year and pack for home.',
+            image: 'THsecond.avif',
+            meta: [
+                { label: 'Stay', value: 'Airbnb · 7540 Wabash Ave (Jan 1–3)' },
+                { label: 'Arrive', value: 'Jan 1, ~17:00' },
+                { label: 'Depart', value: 'Jan 4, 09:00' }
+            ],
+            stats: [
+                { label: 'Miles from Chattanooga', value: '409 mi' },
+                { label: 'Next leg', value: '179 mi to O\'Hare' }
+            ],
+            weather: { temp: '30°F / -1°C', cond: 'Snow flurries', high: '34°F', low: '22°F', humidity: '75%', wind: 'NW 10 mph' }
+        }
+    ];
+
+    // Precompute cumulative distances for each segment
+    const CUM_DIST = [];
+    let cum = 0;
+    TRIP.forEach(function (seg) {
+        CUM_DIST.push(cum);
+        if (seg.type === 'drive') cum += seg.mi;
+    });
+    const TOTAL_DRIVE_MI = cum; // 2704
+
+    // ===== VEHICLE MARKERS =====
+    const carIcon = L.divIcon({
+        className: 'car-marker',
+        html: '<div class="car-icon"><img src="expedition-removebg-preview.png" alt="Ford Expedition" style="width: 56px; height: auto; transform: rotate(180deg);" /></div>',
+        iconSize: [56, 44],
+        iconAnchor: [28, 22]
+    });
+    const planeIcon = L.divIcon({
+        className: 'car-marker',
+        html: '<div class="car-icon"><svg viewBox="0 0 24 24" fill="currentColor" style="color:#e00b41;"><path d="M21,16v-2l-8-5V3.5C13,2.67 12.33,2 11.5,2S10,2.67 10,3.5V9l-8,5v2l8-2.5V19l-2,1.5V22l3.5-1 3.5,1v-1.5L13,19v-5.5L21,16z"/></svg></div>',
+        iconSize: [44, 44],
+        iconAnchor: [22, 22]
+    });
+    let vehicleType = 'fly';
+    const vehicle = L.marker(COORDS.DEL, { icon: planeIcon }).addTo(map);
+    function setVehicleIcon(type) {
+        if (type === vehicleType) return;
+        vehicleType = type;
+        vehicle.setIcon(type === 'fly' ? planeIcon : carIcon);
+    }
+
+    // ===== ANIMATION ENGINE =====
+    let anim = {
+        playing: false, timer: null, tStart: 0, pausedAt: null, base: 0, finished: false,
+        curSeg: 0, curT: 0, totalT: 0, perSegT: []
+    };
+
+    // Weights: drives by distance, flights by a fixed share so they get real airtime
+    function segWeight(seg) {
+        return seg.type === 'fly' ? 1600 : seg.mi;
+    }
+    function buildTimeline() {
+        const totalW = TRIP.reduce(function (s, seg) { return s + segWeight(seg); }, 0);
+        const full = 150 * 1000; // 150s total animation
+        anim.perSegT = [];
+        let acc = 0;
+        TRIP.forEach(function (seg) {
+            const dur = full * segWeight(seg) / totalW;
+            anim.perSegT.push({ start: acc, dur: dur });
+            acc += dur;
+        });
+        anim.totalT = acc;
+    }
+    buildTimeline();
+
+    function distLatLng(a, b) {
+        return Math.hypot(a[0] - b[0], a[1] - b[1]);
+    }
+    function pointAt(seg, t) {
+        const pts = seg.pts;
+        let total = 0;
+        const lens = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+            const d = distLatLng(pts[i], pts[i + 1]);
+            lens.push(d); total += d;
+        }
+        let target = t * total;
+        for (let i = 0; i < lens.length; i++) {
+            if (target <= lens[i]) {
+                const f = lens[i] === 0 ? 0 : target / lens[i];
+                return { p: [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f], bearing: bearingOf(pts[i], pts[i + 1]) };
+            }
+            target -= lens[i];
+        }
+        const last = pts[pts.length - 1];
+        return { p: last, bearing: 0 };
+    }
+    function bearingOf(a, b) {
+        const dy = b[0] - a[0];
+        const dx = Math.cos(a[0] * Math.PI / 180) * (b[1] - a[1]);
+        return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    }
+
+    function tick() {
+        if (!anim.playing) return;
+        const realElapsed = Date.now() - anim.tStart;
+        const elapsed = anim.base + realElapsed * (anim.speed || 1);
+        anim.totalElapsed = elapsed;
+
+        // find current segment
+        let idx = 0;
+        for (let i = 0; i < TRIP.length; i++) {
+            const end = anim.perSegT[i].start + anim.perSegT[i].dur;
+            if (elapsed < end) { idx = i; break; }
+            idx = i;
+        }
+        if (idx >= TRIP.length) { idx = TRIP.length - 1; }
+        const lt = anim.perSegT[idx];
+        let local = Math.min(1, Math.max(0, (elapsed - lt.start) / lt.dur));
+
+        // last segment local progress caps at 1 then stays
+        const lastT = anim.perSegT[anim.perSegT.length - 1];
+        if (elapsed >= lastT.start + lastT.dur) {
+            local = 1;
+            const last = pointAt(TRIP[TRIP.length - 1], 1);
+            vehicle.setLatLng(last.p);
+            rotateVehicle(last.bearing);
+            setStatus(TRIP.length - 1, 1);
+            updateLegCard(TRIP.length - 1, 1);
+            // finish
+            anim.playing = false;
+            anim.finished = true;
+            if (anim.timer) { clearInterval(anim.timer); anim.timer = null; }
+            updatePlayPause();
+            const fin = document.getElementById('leg-stats');
+            fin.textContent = 'Home again — 2,704 miles of road and four flights later.';
+            const fill = document.getElementById('leg-fill');
+            fill.style.width = '100%';
+            const bar = document.querySelectorAll('#trip-bar .seg');
+            bar.forEach(function (b) { b.classList.remove('active'); });
+            bar[bar.length - 1].classList.add('active');
+            return;
+        }
+
+        anim.curSeg = idx;
+        anim.curT = local;
+        const res = pointAt(TRIP[idx], local);
+        setVehicleIcon(TRIP[idx].type);
+        vehicle.setLatLng(res.p);
+        rotateVehicle(res.bearing);
+        setStatus(idx, local);
+        updateLegCard(idx, local);
+        highlightBar(idx);
+    }
+
+    function rotateVehicle(bearing) {
+        const el = document.querySelector('.car-icon');
+        if (el) el.style.transform = 'rotate(' + (bearing - 90) + 'deg)';
+    }
+
+    function setStatus(segIdx, local) {
+        const seg = TRIP[segIdx];
+        const road = document.getElementById('status-road');
+        const meta = document.getElementById('status-meta');
+        const legDist = document.getElementById('status-leg-dist');
+        road.textContent = seg.name;
+        if (seg.type === 'fly') {
+            meta.textContent = seg.note + ' · ' + Math.round(local * 100) + '%';
+            legDist.textContent = '';
+        } else {
+            meta.textContent = seg.mi + ' mi · ' + seg.time + ' · ' + seg.hwy;
+            legDist.textContent = seg.mi + ' mi';
+        }
+    }
+
+    function updateLegCard(segIdx, local) {
+        const seg = TRIP[segIdx];
+        const title = document.getElementById('leg-title');
+        const stats = document.getElementById('leg-stats');
+        const fill = document.getElementById('leg-fill');
+        title.textContent = seg.name;
+        const detail = seg.type === 'fly' ? seg.note : (seg.mi + ' mi · ' + seg.hwy);
+        stats.textContent = 'Step ' + (segIdx + 1) + ' of ' + TRIP.length + ' · ' + Math.round(local * 100) + '% · ' + detail;
+        fill.style.width = (local * 100) + '%';
+        // Update cumulative distance
+        const cumEl = document.getElementById('cum-dist');
+        if (cumEl) {
+            const driven = Math.round(CUM_DIST[segIdx] + (seg.type === 'drive' ? seg.mi * local : 0));
+            cumEl.textContent = driven + ' mi / ' + TOTAL_DRIVE_MI + ' mi';
+        }
+    }
+
+    function highlightBar(segIdx) {
+        const bar = document.querySelectorAll('#trip-bar .seg');
+        bar.forEach(function (b, i) { b.classList.toggle('active', i === segIdx); });
+    }
+
+    // build the trip bar (flights + drives)
+    (function buildBar() {
+        const bar = document.getElementById('trip-bar');
+        TRIP.forEach(function (seg, i) {
+            const segEl = document.createElement('div');
+            segEl.className = 'seg ' + seg.type;
+            segEl.title = seg.name + (seg.type === 'drive' ? ' · ' + seg.mi + ' mi' : '');
+            segEl.addEventListener('click', function () {
+                seekTo(i);
+            });
+            bar.appendChild(segEl);
+        });
+    })();
+
+    function seekTo(i) {
+        anim.base = anim.perSegT[i].start;
+        anim.pausedAt = null;
+        anim.finished = false;
+        if (anim.timer) { clearInterval(anim.timer); anim.timer = null; }
+        anim.playing = true;
+        anim.tStart = Date.now();
+        anim.totalElapsed = anim.base;
+        updatePlayPause();
+        tick();
+        anim.timer = setInterval(tick, 40);
+    }
+
+    function resetAnimation() {
+        anim.playing = false;
+        if (anim.timer) { clearInterval(anim.timer); anim.timer = null; }
+        anim.tStart = 0; anim.pausedAt = null; anim.base = 0;
+        anim.totalElapsed = 0; anim.finished = false; anim.speed = 1;
+        setVehicleIcon('fly');
+        vehicle.setLatLng(COORDS.DEL);
+        rotateVehicle(0);
+        setStatus(0, 0);
+        updateLegCard(0, 0);
+        highlightBar(0);
+        updatePlayPause();
+        updatePrevNextButtons();
+        const fin = document.getElementById('leg-stats');
+        fin.textContent = 'Press play to fly out of Delhi and drive home again — 13 steps, 4 flights, 2,704 miles.';
+        const fill = document.getElementById('leg-fill');
+        fill.style.width = '0%';
+        closeLocationCard();
+    }
+
+    // ===== LOCATION CARD =====
+    function showLocationCard(type, index) {
+        let loc;
+        if (type === 'stop') {
+            loc = LOCATIONS[index];
+            loc._kind = 'stop';
+        } else if (type === 'seg') {
+            // Map segment index to LOCATIONS index
+            const segMap = [
+                0,  // 0: EY219 DEL→AUH -> ORD (stop 0)
+                0,  // 1: EY011 AUH→ORD -> ORD (stop 0)
+                1,  // 2: ORD→Terre Haute -> Terre Haute
+                2,  // 3: Terre Haute→Nashville -> Nashville
+                3,  // 4: Nashville→Atlanta -> Atlanta
+                4,  // 5: Atlanta→Tybee Island -> Tybee Island
+                5,  // 6: Tybee Island→St. Pete -> St. Pete
+                6,  // 7: St. Pete→Tallahassee -> Tallahassee
+                7,  // 8: Tallahassee→Chattanooga -> Chattanooga
+                8,  // 9: Chattanooga→Terre Haute -> Wabash Ave Airbnb
+                0,  // 10: Terre Haute→ORD -> ORD
+                0,  // 11: EY010 ORD→AUH -> ORD
+                0   // 12: EY216 AUH→DEL -> ORD (or home)
+            ];
+            const stopIdx = segMap[index] !== undefined ? segMap[index] : 0;
+            loc = Object.assign({}, LOCATIONS[stopIdx]);
+            loc._kind = 'seg';
+            loc._segIdx = index;
+        }
+        if (!loc) return;
+
+        const card = document.getElementById('location-card');
+        const imageDiv = document.getElementById('location-card-image');
+        const badge = document.getElementById('location-type-badge');
+        const name = document.getElementById('location-name');
+        const desc = document.getElementById('location-desc');
+        const meta = document.getElementById('location-meta');
+        const stats = document.getElementById('location-stats');
+        const weather = document.getElementById('location-weather');
+
+        // Set image
+        imageDiv.innerHTML = '<img src="' + loc.image + '" alt="" loading="lazy" />';
+
+        // Set badge
+        const seg = TRIP[loc._segIdx];
+        badge.textContent = loc._kind === 'stop' ? 'Stop' : (seg?.type === 'fly' ? 'Flight' : 'Drive');
+        badge.className = 'location-type-badge ' + (seg?.type === 'fly' ? 'flight' : (seg?.type === 'drive' ? 'drive' : 'stop'));
+
+        name.textContent = loc.name;
+        desc.textContent = loc.desc;
+
+        // Meta
+        meta.innerHTML = loc.meta.map(function (m) {
+            return '<div class="location-meta-item"><span class="location-meta-label">' + m.label + '</span><span class="location-meta-value">' + m.value + '</span></div>';
+        }).join('');
+
+        // Stats
+        stats.innerHTML = loc.stats.map(function (s) {
+            return '<div class="location-stat"><div class="location-stat-value">' + s.value + '</div><div class="location-stat-label">' + s.label + '</div></div>';
+        }).join('');
+
+        // Weather
+        if (loc.weather) {
+            weather.innerHTML = '<div class="weather-card">' +
+                '<div class="weather-main"><span class="weather-temp">' + loc.weather.temp + '</span><span class="weather-cond">' + loc.weather.cond + '</span></div>' +
+                '<div class="weather-details">' +
+                '<div class="weather-detail"><span class="weather-label">H</span><span class="weather-value">' + loc.weather.high + '</span></div>' +
+                '<div class="weather-detail"><span class="weather-label">L</span><span class="weather-value">' + loc.weather.low + '</span></div>' +
+                '<div class="weather-detail"><span class="weather-label">💧</span><span class="weather-value">' + loc.weather.humidity + '</span></div>' +
+                '<div class="weather-detail"><span class="weather-label">💨</span><span class="weather-value">' + loc.weather.wind + '</span></div>' +
+                '</div></div>';
+        } else {
+            weather.innerHTML = '';
+        }
+
+        // Show card
+        const cardEl = document.getElementById('location-card');
+        cardEl.classList.add('open');
+        cardEl.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLocationCard() {
+        const card = document.getElementById('location-card');
+        card.classList.remove('open');
+        card.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('location-card-close').addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeLocationCard();
+    });
+    document.getElementById('location-card').addEventListener('click', function (e) {
+        if (e.target === this) closeLocationCard();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeLocationCard();
+    });
+
+    // Update trip bar click to also show location card
+    (function enhanceBar() {
+        const bar = document.getElementById('trip-bar');
+        const segs = bar.querySelectorAll('.seg');
+        segs.forEach(function (segEl, i) {
+            segEl.addEventListener('click', function () {
+                seekTo(i);
+                // Show location card for the sector's stop
+                const segMap = [
+                    0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0
+                ];
+                if (segMap[i] !== undefined) showLocationCard('seg', i);
+            });
+        });
+    })();
+
+    // Prev/Next buttons
+    function updatePrevNextButtons() {
+        document.getElementById('prev-btn').disabled = anim.curSeg === 0;
+        document.getElementById('next-btn').disabled = anim.curSeg >= TRIP.length - 1;
+    }
+
+    function goPrev() {
+        if (anim.curSeg > 0) {
+            seekTo(anim.curSeg - 1);
+        }
+    }
+
+    function goNext() {
+        if (anim.curSeg < TRIP.length - 1) {
+            seekTo(anim.curSeg + 1);
+        }
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', goPrev);
+    document.getElementById('next-btn').addEventListener('click', goNext);
+
+    // Update prev/next in highlightBar
+    const originalHighlightBar = highlightBar;
+    highlightBar = function (segIdx) {
+        originalHighlightBar(segIdx);
+        updatePrevNextButtons();
+    };
+
+document.getElementById('speed-select').addEventListener('change', function () {
+        const speed = parseFloat(this.value);
+        anim.speed = speed;
+        if (anim.playing) {
+            // Restart timer with new interval, preserving elapsed progress
+            const currentElapsed = anim.totalElapsed;
+            if (anim.timer) { clearInterval(anim.timer); }
+            anim.base = currentElapsed;
+            anim.tStart = Date.now();
+            anim.timer = setInterval(tick, 40 / speed);
+        }
+    });
+
+    // Default speed
+    anim.speed = 1;
+
+    function updatePlayPause() {
+        const play = document.getElementById('play-btn');
+        const pause = document.getElementById('pause-btn');
+        if (anim.playing) { play.style.display = 'none'; pause.style.display = 'inline-flex'; }
+        else { play.style.display = 'inline-flex'; pause.style.display = 'none'; }
+    }
+
+    function startAnimation() {
+        if (anim.playing) return;
+        if (anim.finished) { resetAnimation(); anim.finished = false; }
+        if (anim.pausedAt !== null) { anim.base = anim.pausedAt; anim.pausedAt = null; }
+        anim.playing = true;
+        anim.tStart = Date.now();
+        updatePlayPause();
+        tick();
+        anim.timer = setInterval(tick, 40 / (anim.speed || 1));
+    }
+    function pauseAnimation() {
+        if (!anim.playing) return;
+        anim.playing = false;
+        if (anim.timer) { clearInterval(anim.timer); anim.timer = null; }
+        anim.pausedAt = anim.totalElapsed || 0;
+        anim.base = anim.pausedAt;
+        updatePlayPause();
+    }
+
+    document.getElementById('play-btn').addEventListener('click', startAnimation);
+    document.getElementById('pause-btn').addEventListener('click', pauseAnimation);
+    document.getElementById('reset-btn').addEventListener('click', resetAnimation);
+
+    // ===== NAV SCROLL =====
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', function () {
+        nav.classList.toggle('scrolled', window.scrollY > 8);
+    }, { passive: true });
+
+    // ===== SPY NAV LINKS =====
+    const sections = ['flights', 'route-map', 'itinerary', 'stays'];
+    const links = document.querySelectorAll('.nav-link');
+    window.addEventListener('scroll', function () {
+        let current = 'flights';
+        sections.forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el && el.getBoundingClientRect().top <= 120) current = id;
+        });
+        links.forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+        });
+    }, { passive: true });
+
+    // ===== REVEAL ON SCROLL =====
+    const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    </script>
+</body>
+</html>
+
